@@ -1,0 +1,52 @@
+[project]
+name = "autodrone"
+version = "0.1.0"
+description = "Text-to-autonomous-drone navigation: natural language -> safe PX4 maneuvers and coverage patterns, gated by an Auterion-style safety kernel."
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# ROS2 backend: rclpy + px4_msgs come from the *sourced ROS2 workspace* (NOT
+# pip) -- build px4_msgs via scripts/build_ros2.sh. The generated px4_msgs
+# Python modules import numpy, which the venv DOES need (see scripts/fly.sh).
+ros2 = ["numpy>=1.24"]
+# LLM planner (local Gemma via Ollama by default).
+llm = [
+    "ollama>=0.3.0",
+]
+# Web dashboard (FastAPI backend for frontend/; uvicorn[standard] brings websockets).
+web = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+# Field-boundary data + polygon coverage planning (agriculture module).
+# pyproj is only exercised by scripts/fetch_fields.py (CRS normalization).
+fields = [
+    "shapely>=2.0",
+    "pyarrow>=14.0",
+    "pyproj>=3.4",
+]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.23",
+    "httpx>=0.27",           # fastapi TestClient transport
+    "autodrone[fields]",     # geometry tests need shapely
+]
+all = ["autodrone[ros2,llm,web,fields,dev]"]
+
+[project.scripts]
+autodrone = "autodrone.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+testpaths = ["tests"]

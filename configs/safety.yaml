@@ -1,0 +1,52 @@
+# ============================================================================
+# THE single source of truth for ALL safety limits.
+#
+# Read by the Safety Kernel (plan-time, in Python) AND mirrored into the
+# executor/backend (run-time). Nothing else may define a limit. If a value is
+# not here, it is not enforced -- so it must be here.
+#
+# Defaults are deliberately CONSERVATIVE (small envelope, SITL-tuned). Widen
+# only after validating in SITL/Gazebo. Units are explicit in every key name.
+# ============================================================================
+
+geofence:
+  # Cylinder centered on the home/arming point.
+  max_radius_from_home_m: 100.0    # horizontal containment radius
+  min_altitude_m: 1.0              # floor (AGL) -- never command below
+  max_altitude_m: 30.0            # ceiling (AGL) -- raise after SITL validation
+
+speed:
+  # Mirrors Auterion GotoControlLimits. Backend clamps every setpoint to these.
+  max_horizontal_speed_m_s: 3.0
+  max_vertical_speed_m_s: 1.5
+  max_heading_rate_deg_s: 30.0
+
+convergence:
+  # Auterion LocalPositionAssessor thresholds: a waypoint is "reached" only when
+  # ALL three are satisfied. The executor will not advance until then.
+  position_threshold_m: 0.5
+  velocity_threshold_m_s: 0.5
+  heading_threshold_deg: 5.0
+  arrival_timeout_s: 60.0          # abort the step if not converged in time
+
+preflight:
+  min_battery_pct: 30.0
+  require_gps_lock: true
+  require_home_set: true
+  require_killswitch_armed: true
+
+mission:
+  max_path_length_m: 2000.0        # sum of all leg distances in a plan
+  max_waypoints: 500               # cap on expanded waypoint count
+  require_human_approval: true     # v1: every plan needs operator approval
+
+failsafe:
+  on_geofence_breach: hold         # hold | land | rtl
+  on_low_battery: rtl
+  on_offboard_loss: hold
+  on_convergence_timeout: hold
+  killswitch_action: land          # land | hold  (immediate, overrides mission)
+  # Web-dashboard deadman: if a mission is executing and NO dashboard client is
+  # connected for this long, abort with this failsafe. RC/killswitch unaffected.
+  on_client_loss: hold             # hold | land | rtl
+  client_loss_timeout_s: 10.0

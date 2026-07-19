@@ -1,0 +1,42 @@
+# SITL-ONLY envelope for field-coverage testing over real NRW parcels.
+# Wider than configs/safety.yaml (500 m geofence, 12 km path, 8 m/s) so that
+# 1-4 ha fields near home are plannable. DO NOT fly real hardware with this
+# file until each value has been deliberately reviewed for your site.
+#
+#   autodrone --web --backend ros2 --safety-config configs/safety_sitl_fields.yaml
+
+geofence:
+  max_radius_from_home_m: 2500.0    # covers parcels a few hundred m from home
+  min_altitude_m: 1.0
+  max_altitude_m: 30.0
+
+speed:
+  max_horizontal_speed_m_s: 8.0    # lets 5-7 m/s coverage speeds actually fly
+  max_vertical_speed_m_s: 1.5
+  max_heading_rate_deg_s: 30.0
+
+convergence:
+  position_threshold_m: 0.5
+  velocity_threshold_m_s: 0.5
+  heading_threshold_deg: 5.0
+  arrival_timeout_s: 1000.0         # long lanes on big parcels
+
+preflight:
+  min_battery_pct: 30.0
+  require_gps_lock: true
+  require_home_set: true
+  require_killswitch_armed: true
+
+mission:
+  max_path_length_m: 12000.0       # a 3.5 ha parcel at 7 m swath is ~5-6 km
+  max_waypoints: 500
+  require_human_approval: true
+
+failsafe:
+  on_geofence_breach: hold
+  on_low_battery: rtl
+  on_offboard_loss: hold
+  on_convergence_timeout: hold
+  killswitch_action: land
+  on_client_loss: hold
+  client_loss_timeout_s: 10.0
